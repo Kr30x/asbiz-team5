@@ -56,7 +56,7 @@ python -m pytest tests -v
 python -m company.runner --variant 1 --team <ваш_team_id> --agent baseline --split dev
 
 # 3. Короткая отладка (1 сценарий, 4 дня)
-python -m company.runner --variant 1 --team <ваш_team_id> --agent both --split dev --count 1 --days 4 --tag v0
+python -m company.runner --variant 1 --team <ваш_team_id> --agent both --split dev --count 1 --days 4 --tag v0 --out runs/recheck
 
 # 4. Замер v0 на dev (4 сценария по 10 дней)
 python -m company.runner --variant 1 --team <ваш_team_id> --agent both --split dev --tag v0
