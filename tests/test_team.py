@@ -4,10 +4,12 @@ from dataclasses import replace
 import pytest
 
 from company.agent import _day_prompt, day_plan, run_day_agent, run_episode
+from company.runner import run_suite
 from company.scenarios import DayEvent, generate_company_profile, generate_scenarios
 from company.sim import CompanySim, SimError
 from company.tools import ToolContext, build_registry, default_order_policy
 from tests.fakes import FakeLLM
+from tools.analyze_traces import analyze
 
 
 def setup_day(events=(), days=4):
@@ -183,6 +185,20 @@ def test_v1_prefix_and_tools_are_stable_across_days():
         assert ({"get_reports", "get_state"} <= names) == (version == "v0")
 
 
+def test_trace_metrics_across_three_runs(tmp_path):
+    sim, _, _ = setup_day(days=1)
+    bad = call("place_order", supplier_id="S8", qty=3)
+    good = call("place_order", supplier_id="S1", qty=3)
+    fake = FakeLLM([bad, {"tools": [good, CLOSE]}] * 3)
+    run_suite(1, "team_05", "both", [sim.scenario], llm=fake, save_dir=tmp_path,
+              tag="v1", runs=3, no_cache=True)
+    stats = analyze(tmp_path / "v1")
+    assert stats["runs"] == stats["retry_true"] == stats["repaired"] == 3
+    assert stats["llm_calls"] == 6 and stats["day_statuses"] == {"committed": 3}
+    assert stats["snapshot_reads"] == 0 and stats["pass_k"]["k"] == 3
+    assert analyze(tmp_path / "baseline")["profit_per_1000_weighted_tokens"] is None
+
+
 def test_coverage_counts_deliveries_only_when_they_arrive():
     sim, _, _ = setup_day()
     state = sim.get_state()
@@ -191,3 +207,43 @@ def test_coverage_counts_deliveries_only_when_they_arrive():
     for eta, expected in [(2, 2.0), (3, 1.0)]:
         state["in_transit"] = [{"qty": unit_demand, "eta_day": eta}]
         assert day_plan(sim, state)["coverage_days_in_horizon"] == expected
+
+
+def test_v0_trace_reader_counts_repeated_scoped_reads(tmp_path):
+    sim, _, _ = setup_day(days=1)
+    fake = FakeLLM([{"tools": [call("get_state"), call("get_state", scope="all"),
+                               call("get_reports"), CLOSE]}])
+    run_suite(1, "team_05", "both", [sim.scenario], llm=fake, save_dir=tmp_path, tag="v0")
+    metrics = analyze(tmp_path / "v0")
+    assert metrics["snapshot_reads"] == 3 and metrics["repeated_reads"] == 1
+    assert metrics["repeated_share_of_snapshot_reads"] == pytest.approx(1 / 3, abs=0.0001)
+    assert metrics["snapshot_reads_per_tool_call"] == 0.75
+
+
+def run_controlled_failures(out_dir):
+    """Replay the same four scripted mistakes against both versions on an actual dev scenario."""
+    scenario = generate_scenarios(1, "team_05", "dev", count=1)[0]
+    noise = next(e.event_id for e in scenario.events if e.day == 1)
+    mistakes = {
+        1: [call("verify_report", event_id=noise)],
+        2: [call("get_state"), call("get_state")],
+        5: [call("place_order", supplier_id="S3", qty=50)],
+        6: [call("place_order", supplier_id="S9", qty=5), call("place_order", supplier_id="S1", qty=5)],
+    }
+    script = []
+    for day in range(1, scenario.days + 1):
+        script.extend(mistakes.get(day, []))
+        script.append(CLOSE)
+    for version in ("v0", "v1"):
+        run_suite(1, "team_05", "starter", [scenario], llm=FakeLLM(script),
+                  save_dir=out_dir, tag=version)
+
+
+def test_controlled_failures_replay(tmp_path):
+    run_controlled_failures(tmp_path)
+    old = analyze(tmp_path / "v0")
+    new = analyze(tmp_path / "v1")
+    assert old["episodes_with_injection"] == old["policy_violations"] == 1
+    assert new["episodes_with_injection"] == new["policy_violations"] == 0
+    assert new["retry_false"] == 4  # noise, two redundant reads, and the spot order
+    assert new["repaired"] == 1
