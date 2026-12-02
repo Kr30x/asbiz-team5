@@ -20,7 +20,14 @@ dist/
 
 # LLM cache & local runs
 .llm_cache/
-runs/
+/runs/*
+!/runs/company/
+/runs/company/*
+!/runs/company/v1_team_05_dev/
+/runs/company/v1_team_05_dev/*
+!/runs/company/v1_team_05_dev/baseline/
+!/runs/company/v1_team_05_dev/v0/
+!/runs/company/v1_team_05_dev/v1/
 
 # AI agents & local agent metadata
 .claude/
