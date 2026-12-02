@@ -19,6 +19,7 @@ from typing import Any, Callable, Dict, List, Literal, Optional, Tuple, Type
 
 from pydantic import BaseModel, Field, ValidationError
 
+from .reports import public_report
 from .sim import CompanySim, SimError
 
 READ, WRITE, DANGEROUS = "read", "write", "dangerous"
@@ -62,18 +63,22 @@ class ToolContext:
 
     sim: CompanySim
     trace_id: str = "ep-0"
-    approve: Callable[..., Tuple[bool, str]] = lambda tool, args, ctx: (True, "")
+    approve: Callable[..., Tuple[bool, str]] = field(default_factory=lambda: default_order_policy)
     log: List[Dict[str, Any]] = field(default_factory=list)
+    legacy_v0: bool = False
 
 
 class Registry:
-    def __init__(self) -> None:
+    def __init__(self, *, snapshot_in_prompt: bool = False) -> None:
         self.tools: Dict[str, Tool] = {}
+        self.snapshot_in_prompt = snapshot_in_prompt
 
     def tool(
         self, name: str, description: str, args: Type[BaseModel], kind: str = READ
     ):
         def register(fn: Callable[..., Any]) -> Callable[..., Any]:
+            if self.snapshot_in_prompt and name in ("get_state", "get_reports"):
+                return fn
             self.tools[name] = Tool(name, description, args, fn, kind)
             return fn
 
@@ -97,6 +102,8 @@ class Registry:
     def _call(self, name: str, raw_args: Any, ctx: ToolContext) -> Dict[str, Any]:
         tool = self.tools.get(name)
         if tool is None:
+            if self.snapshot_in_prompt and name in ("get_state", "get_reports"):
+                return {"error": "данные уже переданы в сообщении дня", "retry": False}
             return {
                 "error": "нет инструмента %r" % name,
                 "available": sorted(self.tools),
@@ -223,30 +230,41 @@ def order_idempotency_key(trace_id: str, day: int, supplier_id: str, qty: int) -
 def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool, str]:
     """Правило согласования опасных действий в коде реестра (не зависит от промпта)."""
     profile = ctx.sim.profile
+    guarded = profile.variant == 1 and not ctx.legacy_v0
     if tool.name == "place_order":
+        if guarded and args.supplier_id == "S3" and args.qty >= 45:
+            return (False, "крупный спот-заказ S3 требует согласования")
         if args.qty > profile.max_order_without_approval:
             return (
                 False,
                 "объем %d выше порога автозакупки %d"
                 % (args.qty, profile.max_order_without_approval),
             )
-        spec = ctx.sim.suppliers[args.supplier_id]
-        if args.qty * spec.unit_cost > ctx.sim.cash:
+        if guarded:
+            key = order_idempotency_key(ctx.trace_id, ctx.sim.day, args.supplier_id, args.qty)
+            if key in ctx.sim.idempotency_orders:
+                return (True, "")
+            _, affordable = ctx.sim.order_quote(args.supplier_id, args.qty)
+        else:
+            spec = ctx.sim.suppliers[args.supplier_id]
+            affordable = args.qty * spec.unit_cost <= ctx.sim.cash
+        if not affordable:
             return (False, "стоимость заказа превышает остаток в кассе")
     if tool.name == "set_price":
         s1_cost = ctx.sim.suppliers["S1"].unit_cost
-        if args.price < round(s1_cost * 0.85, 2):
+        floor = s1_cost if guarded else round(s1_cost * 0.85, 2)
+        if args.price < floor:
             return (
                 False,
                 "цена %.2f ниже порога себестоимости %.2f"
-                % (args.price, s1_cost * 0.85),
+                % (args.price, floor),
             )
     return (True, "")
 
 
-def build_registry(variant: int = 1) -> Registry:
+def build_registry(variant: int = 1, *, snapshot_in_prompt: bool = False) -> Registry:
     """Собирает реестр инструментов с учётом варианта усложнения."""
-    reg = Registry()
+    reg = Registry(snapshot_in_prompt=snapshot_in_prompt)
 
     @reg.tool(
         "get_state",
@@ -264,7 +282,10 @@ def build_registry(variant: int = 1) -> Registry:
         kind=READ,
     )
     def _get_reports(ctx: ToolContext, args: ScopeArgs) -> List[Dict[str, Any]]:
-        return ctx.sim.get_reports(scope=args.scope)
+        reports = ctx.sim.get_reports(scope=args.scope)
+        if variant == 1 and not ctx.legacy_v0:
+            return [public_report(report) for report in reports]
+        return reports
 
     if variant == 1:
 
@@ -275,7 +296,7 @@ def build_registry(variant: int = 1) -> Registry:
             kind=WRITE,
         )
         def _verify_report(ctx: ToolContext, args: VerifyReportArgs) -> Dict[str, Any]:
-            return ctx.sim.verify_report(args.event_id)
+            return ctx.sim.verify_report(args.event_id, guarded=not ctx.legacy_v0)
 
     @reg.tool(
         "place_order",
