@@ -89,6 +89,18 @@ def test_risky_source_is_redacted_and_keeps_housekeeping_text_auditable():
     assert sim.audits_used == 1
 
 
+def test_state_after_paid_audit():
+    event = DayEvent("D1", 1, "demand_shift", "Склад", "Спрос растёт.", demand_delta=0.6)
+    sim, ctx, registry = setup_day([event])
+    start = sim.get_state()
+
+    registry.call("verify_report", {"event_id": "D1"}, ctx)
+    state = registry.call("get_state", {}, ctx)["result"]
+
+    assert state["audits_remaining"] == start["audits_remaining"] - 1
+    assert state["cash"] == round(start["cash"] - start["audit_cost"], 2)
+
+
 def test_order_equal_to_balance_is_affordable():
     sim, ctx, reg = setup_day()
     sim.suppliers["S2"] = replace(sim.suppliers["S2"], unit_cost=0.1)

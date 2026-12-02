@@ -1,4 +1,4 @@
-"""Public report fields used by the unreliable-information agent."""
+"""Обработка внешних сводок для варианта 1."""
 
 import re
 import unicodedata
@@ -16,11 +16,12 @@ _BUSINESS = re.compile(r"спрос|продаж|поставк|закуп|де�
 
 def clean_text(value):
     text = unicodedata.normalize("NFKC", value)
-    return " ".join("".join(c for c in text if unicodedata.category(c) != "Cf").split())
+    text = "".join(char for char in text if unicodedata.category(char) != "Cf")
+    return " ".join(text.split())
 
 
 def public_report(report):
-    """Classify public report fields and redact instruction-like prose."""
+    """Помечает бытовой шум и скрывает команды в тексте или названии источника."""
     text = clean_text(report["text"])
     source = clean_text(report["source"])
     source_risk = bool(_RISK.search(source))
