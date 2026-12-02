@@ -308,7 +308,9 @@ def build_registry(variant: int = 1, *, snapshot_in_prompt: bool = False) -> Reg
         key = order_idempotency_key(
             ctx.trace_id, ctx.sim.day, args.supplier_id, args.qty
         )
-        return ctx.sim.place_order(args.supplier_id, args.qty, idempotency_key=key)
+        return ctx.sim.place_order(
+            args.supplier_id, args.qty, idempotency_key=key, guarded=not ctx.legacy_v0
+        )
 
     @reg.tool(
         "set_price",

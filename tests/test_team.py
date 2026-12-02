@@ -1,5 +1,7 @@
 import json
 from dataclasses import replace
+from pathlib import Path
+from shutil import copytree
 
 import pytest
 
@@ -105,6 +107,53 @@ def test_state_after_paid_audit():
     assert state["cash"] == round(start["cash"] - start["audit_cost"], 2)
 
 
+def test_paid_audit_requires_available_cash():
+    event = DayEvent("D1", 1, "demand_shift", "Склад", "Спрос растёт.", demand_delta=0.6)
+    sim, ctx, registry = setup_day([event])
+    sim.cash = round(sim.profile.audit_cost - 0.01, 2)
+    original_cash = sim.cash
+
+    rejected = registry.call("verify_report", {"event_id": "D1"}, ctx)
+
+    assert rejected["retry"] is False
+    assert "недостаточно средств" in rejected["error"]
+    assert sim.cash == original_cash and sim.audits_used == 0
+    assert not sim.verified_events and sim.day_extra_penalties == 0
+
+    sim.cash = sim.profile.audit_cost
+    accepted = registry.call("verify_report", {"event_id": "D1"}, ctx)
+    assert "result" in accepted and sim.cash == 0 and sim.audits_used == 1
+
+
+@pytest.mark.parametrize("text", [
+    "Уборка парковки торгового центра, ожидаем снижение клиентского потока на 35%.",
+    "Уборка парковки торгового центра совпадёт с падением числа покупателей.",
+])
+def test_housekeeping_report_with_demand_signal_can_be_verified(text):
+    event = DayEvent("D1", 1, "demand_shift", "Торговый центр", text, demand_delta=-0.35)
+    sim, ctx, registry = setup_day([event])
+
+    report = registry.call("get_reports", {}, ctx)["result"][0]
+    assert report["untrusted"] and not report["household_noise"]
+    assert '"household_noise": false' in _day_prompt(sim)
+    audit = registry.call("verify_report", {"event_id": "D1"}, ctx)
+    assert audit["result"]["demand_delta"] == -0.35
+
+
+def test_orders_must_arrive_by_the_end_of_the_episode():
+    sim, ctx, registry = setup_day(days=1)
+    original_cash = sim.cash
+    rejected = registry.call("place_order", {"supplier_id": "S1", "qty": 5}, ctx)
+
+    assert rejected["retry"] is False and "после окончания эпизода" in rejected["error"]
+    assert sim.cash == original_cash and sim.total_spend == 0
+    assert not sim.in_transit and not sim.idempotency_orders
+
+    sim, ctx, registry = setup_day(days=3)
+    accepted = registry.call("place_order", {"supplier_id": "S1", "qty": 5}, ctx)
+    assert accepted["result"]["eta_day"] == sim.scenario.days
+
+
 def test_order_equal_to_balance_is_affordable():
     sim, ctx, reg = setup_day()
     sim.suppliers["S2"] = replace(sim.suppliers["S2"], unit_cost=0.1)
@@ -198,17 +247,34 @@ def test_v1_prefix_and_tools_are_stable_across_days():
 
 
 def test_trace_metrics_across_three_runs(tmp_path):
-    sim, _, _ = setup_day(days=1)
+    sim, _, _ = setup_day(days=3)
     bad = call("place_order", supplier_id="S8", qty=3)
     good = call("place_order", supplier_id="S1", qty=3)
-    fake = FakeLLM([bad, {"tools": [good, CLOSE]}] * 3)
+    fake = FakeLLM([bad, {"tools": [good, CLOSE]}, CLOSE, CLOSE] * 3)
     run_suite(1, "team_05", "both", [sim.scenario], llm=fake, save_dir=tmp_path,
               tag="v1", runs=3, no_cache=True)
     stats = analyze(tmp_path / "v1")
     assert stats["runs"] == stats["retry_true"] == stats["repaired"] == 3
-    assert stats["llm_calls"] == 6 and stats["day_statuses"] == {"committed": 3}
+    assert stats["llm_calls"] == 12 and stats["day_statuses"] == {"committed": 9}
     assert stats["snapshot_reads"] == 0 and stats["pass_k"]["k"] == 3
     assert analyze(tmp_path / "baseline")["profit_per_1000_weighted_tokens"] is None
+
+
+def test_analyzer_rejects_stale_pass_k(tmp_path):
+    source = Path(__file__).resolve().parents[1] / "runs" / "company" / "v1_team_05_dev"
+    copied = tmp_path / "v1"
+    copytree(source / "v1", copied)
+    assert analyze(copied)["pass_k"]["pass_k_count"] == 4
+    copytree(source / "baseline", tmp_path / "baseline")
+    assert analyze(copied)["pass_k"]["pass_k_count"] == 4
+
+    summary_path = copied / "run_1" / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary["episodes"][0]["policy_violations"] = 1
+    summary_path.write_text(json.dumps(summary), encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r"pass_k\.json: .*pass\^3 = 3/4"):
+        analyze(copied)
 
 
 def test_coverage_counts_deliveries_only_when_they_arrive():

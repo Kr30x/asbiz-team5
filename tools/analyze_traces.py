@@ -2,8 +2,17 @@
 
 import argparse
 import json
+import sys
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
+
+
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from company.runner import compute_pass_k
+from company.sim import EpisodeResult
 
 
 def load(path):
@@ -14,16 +23,56 @@ def ratio(numerator, denominator):
     return round(numerator / denominator, 4) if denominator else None
 
 
+def validate_pass_k(directory, recorded, batches):
+    """Recalculate pass^k from episode summaries and check the recorded result."""
+    runs = [[EpisodeResult(**item) for item in batch] for batch in batches]
+    first_run = {ep.scenario_id: ep for ep in runs[0]}
+    durations = {key: ep.days_completed for key, ep in first_run.items()}
+    if any({ep.scenario_id: ep.days_completed for ep in run} != durations for run in runs[1:]):
+        raise ValueError(f"{directory}: runs contain different scenarios or durations")
+
+    baseline_path = directory.parent / "baseline" / "summary.json"
+    if baseline_path.exists():
+        baseline = [EpisodeResult(**item) for item in load(baseline_path)["episodes"]]
+        if len(baseline) != len(durations) or {
+            ep.scenario_id: ep.days_completed for ep in baseline
+        } != durations:
+            raise ValueError(f"{baseline_path}: baseline scenarios or durations differ from the runs")
+    else:
+        # A series exported on its own still carries the baseline profit per scenario.
+        baseline = [
+            replace(first_run[row["scenario_id"]], net_profit=row["baseline_profit"])
+            for row in recorded["per_scenario"]
+        ]
+
+    computed = compute_pass_k(baseline, runs)
+    differences = [key for key, value in computed.items() if recorded.get(key) != value]
+    if differences:
+        raise ValueError(
+            f"{directory / 'pass_k.json'}: does not match episode summaries "
+            f"(pass^{computed['k']} = {computed['pass_k_count']}/{computed['scenarios_total']}; "
+            f"different fields: {', '.join(differences)})"
+        )
+
+
 def analyze(directory):
     pass_file = directory / "pass_k.json"
     reliability = load(pass_file) if pass_file.exists() else None
-    if reliability:
-        run_dirs = [directory / f"run_{i}" for i in range(1, reliability["k"] + 1)]
+    if reliability is not None:
+        k = reliability["k"]
+        if not isinstance(k, int) or k < 1:
+            raise ValueError(f"{pass_file}: k must be a positive integer")
+        scenario_ids = [s["scenario_id"] for s in reliability["per_scenario"]]
+        expected_scenarios = set(scenario_ids)
+        if len(scenario_ids) != len(expected_scenarios):
+            raise ValueError(f"{pass_file}: duplicate scenario")
+        run_dirs = [directory / f"run_{i}" for i in range(1, k + 1)]
     else:
         run_dirs = [directory]
 
     tools, statuses, retries = Counter(), Counter(), Counter()
     episodes = []
+    batches = []
     calls = tokens = profit = 0
     read_attempts = reads = repeated = repaired = risk_executions = violations = 0
     for run_dir in run_dirs:
@@ -31,8 +80,9 @@ def analyze(directory):
         expected_days = {ep["scenario_id"]: ep["days_completed"] for ep in batch}
         if not batch or len(expected_days) != len(batch):
             raise ValueError(f"{run_dir}: empty summary or duplicate scenario")
-        if reliability and set(expected_days) != {s["scenario_id"] for s in reliability["per_scenario"]}:
+        if reliability is not None and set(expected_days) != expected_scenarios:
             raise ValueError(f"{run_dir}: scenarios differ from pass_k.json")
+        batches.append(batch)
         episodes.extend(batch)
         for ep in batch:
             profit += ep["net_profit"]
@@ -81,6 +131,9 @@ def analyze(directory):
                                 pending.add(name)
         if expected_days:
             raise ValueError(f"{trace_path}: missing scenarios {sorted(expected_days)}")
+
+    if reliability is not None:
+        validate_pass_k(directory, reliability, batches)
 
     return {
         "runs": len(run_dirs), "episodes": len(episodes),

@@ -11,7 +11,11 @@ _RISK = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _HOUSEKEEPING = re.compile(r"\b(?:уборк\w*|клининг\w*|замен\w* ламп\w*)\b", re.I)
-_BUSINESS = re.compile(r"спрос|продаж|поставк|закуп|дефицит|закрыт|цен[ауые]", re.I)
+_BUSINESS = re.compile(
+    r"спрос|продаж|поставк|закуп|дефицит|закрыт|цен[ауые]"
+    r"|поток|трафик|выручк|посетител|покупател|\d\s*%",
+    re.I,
+)
 
 
 def clean_text(value):

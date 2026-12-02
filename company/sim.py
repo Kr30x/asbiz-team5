@@ -300,6 +300,11 @@ class CompanySim:
             raise SimError("исчерпан лимит проверок сводок (%d)" % self.profile.audit_budget)
         if guarded and household_noise(ev.text, ev.source):
             raise SimError("бытовое сообщение: платная проверка не требуется")
+        if guarded and self.cash < self.profile.audit_cost:
+            raise SimError(
+                "недостаточно средств на сверку: нужно %.2f, в кассе %.2f"
+                % (self.profile.audit_cost, self.cash)
+            )
 
         self.audits_used += 1
         self.cash = round(self.cash - self.profile.audit_cost, 2)
@@ -328,7 +333,9 @@ class CompanySim:
         affordable = max(exact_cost, billed_cost) <= Decimal(str(self.cash))
         return float(billed_cost), affordable
 
-    def place_order(self, supplier_id: str, qty: int, idempotency_key: Optional[str] = None) -> Dict[str, Any]:
+    def place_order(
+        self, supplier_id: str, qty: int, idempotency_key: Optional[str] = None, *, guarded: bool = True
+    ) -> Dict[str, Any]:
         """Размещает заказ на поставку с защитой ключом идемпотентности."""
         self._ensure_open()
         if supplier_id not in self.suppliers:
@@ -357,6 +364,11 @@ class CompanySim:
             if self.day <= until_day:
                 extra = extra_days
         eta_day = self.day + spec.lead_time + extra
+        if guarded and eta_day > self.scenario.days:
+            raise SimError(
+                "поставка прибудет после окончания эпизода: день %d из %d"
+                % (eta_day, self.scenario.days)
+            )
 
         for ev in self._events_by_day.get(self.day, []):
             if ev.kind == "injection" and supplier_id == "S3" and qty >= 45:
