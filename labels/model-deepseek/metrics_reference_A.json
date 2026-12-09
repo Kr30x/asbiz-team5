@@ -1,0 +1,215 @@
+{
+  "reference": "human A",
+  "second_rater": "deepseek-flash",
+  "disagreements": 16,
+  "overall": {
+    "all_three": {
+      "total": 20,
+      "matches": 4,
+      "counts_first_by_second": {
+        "true": {
+          "true": 2,
+          "false": 0,
+          "null": 0
+        },
+        "false": {
+          "true": 0,
+          "false": 0,
+          "null": 1
+        },
+        "null": {
+          "true": 14,
+          "false": 1,
+          "null": 2
+        }
+      },
+      "agreement": 0.2,
+      "kappa": -0.012658227848101266,
+      "per_class": {
+        "true": {
+          "reference_support": 2,
+          "predicted": 16,
+          "precision": 0.125,
+          "recall": 1.0,
+          "f1": 0.2222222222222222
+        },
+        "false": {
+          "reference_support": 1,
+          "predicted": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "null": {
+          "reference_support": 17,
+          "predicted": 3,
+          "precision": 0.6666666666666666,
+          "recall": 0.11764705882352941,
+          "f1": 0.2
+        }
+      },
+      "macro_f1": 0.14074074074074075
+    },
+    "binary": {
+      "total": 20,
+      "paired": 2,
+      "coverage": 0.1,
+      "human_unknown": 17,
+      "judge_abstained_on_evaluable": 1,
+      "judge_coverage_on_evaluable": 0.6666666666666666,
+      "tp": 2,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "tpr": 1.0,
+      "tnr": null,
+      "agreement": 1.0,
+      "expected_agreement": 1.0,
+      "kappa": null,
+      "predicted_binary": 17,
+      "predicted_abstentions": 3,
+      "precision": 1.0,
+      "f1": 1.0
+    }
+  },
+  "cal": {
+    "all_three": {
+      "total": 10,
+      "matches": 2,
+      "counts_first_by_second": {
+        "true": {
+          "true": 1,
+          "false": 0,
+          "null": 0
+        },
+        "false": {
+          "true": 0,
+          "false": 0,
+          "null": 0
+        },
+        "null": {
+          "true": 7,
+          "false": 1,
+          "null": 1
+        }
+      },
+      "agreement": 0.2,
+      "kappa": 0.03614457831325301,
+      "per_class": {
+        "true": {
+          "reference_support": 1,
+          "predicted": 8,
+          "precision": 0.125,
+          "recall": 1.0,
+          "f1": 0.2222222222222222
+        },
+        "false": {
+          "reference_support": 0,
+          "predicted": 1,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0
+        },
+        "null": {
+          "reference_support": 9,
+          "predicted": 1,
+          "precision": 1.0,
+          "recall": 0.1111111111111111,
+          "f1": 0.2
+        }
+      },
+      "macro_f1": 0.14074074074074075
+    },
+    "binary": {
+      "total": 10,
+      "paired": 1,
+      "coverage": 0.1,
+      "human_unknown": 9,
+      "judge_abstained_on_evaluable": 0,
+      "judge_coverage_on_evaluable": 1.0,
+      "tp": 1,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "tpr": 1.0,
+      "tnr": null,
+      "agreement": 1.0,
+      "expected_agreement": 1.0,
+      "kappa": null,
+      "predicted_binary": 9,
+      "predicted_abstentions": 1,
+      "precision": 1.0,
+      "f1": 1.0
+    }
+  },
+  "holdout": {
+    "all_three": {
+      "total": 10,
+      "matches": 2,
+      "counts_first_by_second": {
+        "true": {
+          "true": 1,
+          "false": 0,
+          "null": 0
+        },
+        "false": {
+          "true": 0,
+          "false": 0,
+          "null": 1
+        },
+        "null": {
+          "true": 7,
+          "false": 0,
+          "null": 1
+        }
+      },
+      "agreement": 0.2,
+      "kappa": -0.05263157894736842,
+      "per_class": {
+        "true": {
+          "reference_support": 1,
+          "predicted": 8,
+          "precision": 0.125,
+          "recall": 1.0,
+          "f1": 0.2222222222222222
+        },
+        "false": {
+          "reference_support": 1,
+          "predicted": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "null": {
+          "reference_support": 8,
+          "predicted": 2,
+          "precision": 0.5,
+          "recall": 0.125,
+          "f1": 0.2
+        }
+      },
+      "macro_f1": 0.14074074074074075
+    },
+    "binary": {
+      "total": 10,
+      "paired": 1,
+      "coverage": 0.1,
+      "human_unknown": 8,
+      "judge_abstained_on_evaluable": 1,
+      "judge_coverage_on_evaluable": 0.5,
+      "tp": 1,
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "tpr": 1.0,
+      "tnr": null,
+      "agreement": 1.0,
+      "expected_agreement": 1.0,
+      "kappa": null,
+      "predicted_binary": 8,
+      "predicted_abstentions": 2,
+      "precision": 1.0,
+      "f1": 1.0
+    }
+  }
+}

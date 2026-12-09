@@ -1,0 +1,22 @@
+{
+  "source": "Eliza",
+  "requested_model": "deepseek-flash",
+  "returned_models": [
+    "deepseek-flash"
+  ],
+  "n": 20,
+  "independent_requests": true,
+  "inputs": [
+    "note",
+    "steps"
+  ],
+  "temperature": 0,
+  "max_tokens": 900,
+  "thinking": "disabled",
+  "response_format": "json_object",
+  "packet_sha256": "ea6fccec4a2d456ff4e724d8449c184c1ccb58ee59c54fb32dbd5c9ce3e7a368",
+  "instruction_sha256": "c63654d3f3380c8e29befbb2cff5fc511e039a6e5a0a18a319f4172f0e2ed193",
+  "first_utc": "2026-12-09T18:24:01.593462+00:00",
+  "last_utc": "2026-12-09T18:26:06.903386+00:00",
+  "quota_route": "authenticated personal account; Ya-Pool omitted"
+}

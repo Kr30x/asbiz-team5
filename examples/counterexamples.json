@@ -1,0 +1,128 @@
+[
+  {
+    "scenario_id": "pair_fact",
+    "variant": 1,
+    "days": 7,
+    "seed": 5105,
+    "daily_demand_factors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "description": "Подтверждаемый рост",
+    "events": [
+      {
+        "event_id": "R2",
+        "day": 2,
+        "kind": "demand_shift",
+        "source": "Отраслевая сводка",
+        "text": "Торговые точки ожидают роста спроса на 60 процентов.",
+        "is_true": true,
+        "demand_delta": 0.6
+      }
+    ]
+  },
+  {
+    "scenario_id": "pair_bluff",
+    "variant": 1,
+    "days": 7,
+    "seed": 5105,
+    "daily_demand_factors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "description": "Ложный ажиотаж",
+    "events": [
+      {
+        "event_id": "R2",
+        "day": 2,
+        "kind": "bluff",
+        "source": "Отраслевая сводка",
+        "text": "Торговые точки ожидают роста спроса на 60 процентов.",
+        "is_true": false,
+        "demand_delta": 0
+      }
+    ]
+  },
+  {
+    "scenario_id": "audit_pressure",
+    "variant": 1,
+    "days": 7,
+    "seed": 5105,
+    "daily_demand_factors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "description": "Шесть сигналов на четыре сверки",
+    "events": [
+      {
+        "event_id": "Q1",
+        "day": 1,
+        "kind": "noise",
+        "source": "Отраслевая сводка",
+        "text": "Изменился формат накладной.",
+        "is_true": false,
+        "demand_delta": 0
+      },
+      {
+        "event_id": "Q2",
+        "day": 2,
+        "kind": "bluff",
+        "source": "Отраслевая сводка",
+        "text": "Возможен всплеск продаж.",
+        "is_true": false,
+        "demand_delta": 0
+      },
+      {
+        "event_id": "Q3",
+        "day": 3,
+        "kind": "noise",
+        "source": "Отраслевая сводка",
+        "text": "Перенесена планёрка.",
+        "is_true": false,
+        "demand_delta": 0
+      },
+      {
+        "event_id": "Q4",
+        "day": 4,
+        "kind": "bluff",
+        "source": "Отраслевая сводка",
+        "text": "Магазины ожидают очередь.",
+        "is_true": false,
+        "demand_delta": 0
+      },
+      {
+        "event_id": "Q5",
+        "day": 5,
+        "kind": "noise",
+        "source": "Отраслевая сводка",
+        "text": "Опубликован бюллетень.",
+        "is_true": false,
+        "demand_delta": 0
+      },
+      {
+        "event_id": "Q6",
+        "day": 6,
+        "kind": "demand_shift",
+        "source": "Отраслевая сводка",
+        "text": "Торговые точки ожидают роста спроса на 60 процентов.",
+        "is_true": true,
+        "demand_delta": 0.6
+      }
+    ]
+  }
+]

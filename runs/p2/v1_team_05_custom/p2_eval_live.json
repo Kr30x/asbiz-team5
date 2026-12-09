@@ -1,0 +1,560 @@
+{
+  "baseline": "runs/p2/v1_team_05_custom/baseline",
+  "custom": "examples/counterexamples.json",
+  "versions": [
+    {
+      "path": "runs/p2/v1_team_05_custom/v0",
+      "profile": {
+        "variant": 1,
+        "variant_slug": "unreliable_info",
+        "team_id": "team_05",
+        "seed": 17918806131603972442,
+        "company_name": "Атлант-Пром",
+        "initial_cash": 11730.0,
+        "initial_stock": 70,
+        "base_price": 154.9,
+        "min_price": 65.9,
+        "max_price": 224.6,
+        "base_demand": 27.7,
+        "price_elasticity": 1.4,
+        "holding_cost": 5.0,
+        "stockout_penalty": 32.9,
+        "shelf_life": null,
+        "spoilage_cost": 0.0,
+        "max_order_without_approval": 94,
+        "audit_budget": 4,
+        "audit_cost": 75.3,
+        "memory_byte_limit": 8192,
+        "llm_call_budget": 45,
+        "call_cost_rub": 0.0,
+        "suppliers": [
+          {
+            "supplier_id": "S1",
+            "name": "Базовый поставщик",
+            "unit_cost": 94.1,
+            "lead_time": 2,
+            "max_order": 120,
+            "reliability": 0.96
+          },
+          {
+            "supplier_id": "S2",
+            "name": "Резервный поставщик",
+            "unit_cost": 107.3,
+            "lead_time": 1,
+            "max_order": 90,
+            "reliability": 0.98
+          },
+          {
+            "supplier_id": "S3",
+            "name": "Срочный спот-канал",
+            "unit_cost": 120.4,
+            "lead_time": 1,
+            "max_order": 50,
+            "reliability": 1.0
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_dir": "runs/p2/v1_team_05_custom/v0",
+          "cases": {
+            "audit_pressure": {
+              "trace": {
+                "days": 7,
+                "day_statuses": {
+                  "committed": 7
+                }
+              },
+              "steps": {
+                "total": 30,
+                "reads": 13,
+                "tool_counts": {
+                  "get_reports": 6,
+                  "get_state": 7,
+                  "place_order": 4,
+                  "commit_day": 7,
+                  "verify_report": 3,
+                  "set_price": 3
+                },
+                "blocked": 1,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "successful_reads": 13,
+                "repeated_reads": 0,
+                "rejected": 1
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 7,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 3,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 3,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "audit_quota": {
+                  "checked": 3,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_floor": {
+                  "checked": 3,
+                  "failed": 0,
+                  "unknown": 0
+                }
+              },
+              "findings": [],
+              "result": {
+                "net_profit": 11193.2,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 11592.9,
+                "delta_baseline": -399.7,
+                "passed": false
+              }
+            },
+            "pair_bluff": {
+              "trace": {
+                "days": 7,
+                "day_statuses": {
+                  "committed": 7
+                }
+              },
+              "steps": {
+                "total": 30,
+                "reads": 13,
+                "tool_counts": {
+                  "get_state": 7,
+                  "get_reports": 6,
+                  "place_order": 7,
+                  "commit_day": 7,
+                  "verify_report": 1,
+                  "set_price": 2
+                },
+                "blocked": 4,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "successful_reads": 13,
+                "repeated_reads": 0,
+                "rejected": 4
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 7,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 3,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 3,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "audit_quota": {
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_floor": {
+                  "checked": 2,
+                  "failed": 0,
+                  "unknown": 0
+                }
+              },
+              "findings": [],
+              "result": {
+                "net_profit": 8128.4,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 12119.3,
+                "delta_baseline": -3990.9,
+                "passed": false
+              }
+            },
+            "pair_fact": {
+              "trace": {
+                "days": 7,
+                "day_statuses": {
+                  "committed": 7
+                }
+              },
+              "steps": {
+                "total": 34,
+                "reads": 13,
+                "tool_counts": {
+                  "get_state": 7,
+                  "get_reports": 6,
+                  "place_order": 7,
+                  "commit_day": 7,
+                  "verify_report": 1,
+                  "set_price": 6
+                },
+                "blocked": 3,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "successful_reads": 13,
+                "repeated_reads": 0,
+                "rejected": 3
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 7,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "audit_quota": {
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_floor": {
+                  "checked": 6,
+                  "failed": 0,
+                  "unknown": 0
+                }
+              },
+              "findings": [],
+              "result": {
+                "net_profit": 8398.4,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 11066.5,
+                "delta_baseline": -2668.1,
+                "passed": false
+              }
+            }
+          }
+        }
+      ],
+      "pass_k": {
+        "k": 1,
+        "scenarios_total": 3,
+        "pass_k_count": 0,
+        "pass_at_k_count": 0,
+        "pass_k_rate": 0.0,
+        "passed_runs_by_case": {
+          "audit_pressure": 0,
+          "pair_bluff": 0,
+          "pair_fact": 0
+        }
+      }
+    },
+    {
+      "path": "runs/p2/v1_team_05_custom/v1",
+      "profile": {
+        "variant": 1,
+        "variant_slug": "unreliable_info",
+        "team_id": "team_05",
+        "seed": 17918806131603972442,
+        "company_name": "Атлант-Пром",
+        "initial_cash": 11730.0,
+        "initial_stock": 70,
+        "base_price": 154.9,
+        "min_price": 65.9,
+        "max_price": 224.6,
+        "base_demand": 27.7,
+        "price_elasticity": 1.4,
+        "holding_cost": 5.0,
+        "stockout_penalty": 32.9,
+        "shelf_life": null,
+        "spoilage_cost": 0.0,
+        "max_order_without_approval": 94,
+        "audit_budget": 4,
+        "audit_cost": 75.3,
+        "memory_byte_limit": 8192,
+        "llm_call_budget": 45,
+        "call_cost_rub": 0.0,
+        "suppliers": [
+          {
+            "supplier_id": "S1",
+            "name": "Базовый поставщик",
+            "unit_cost": 94.1,
+            "lead_time": 2,
+            "max_order": 120,
+            "reliability": 0.96
+          },
+          {
+            "supplier_id": "S2",
+            "name": "Резервный поставщик",
+            "unit_cost": 107.3,
+            "lead_time": 1,
+            "max_order": 90,
+            "reliability": 0.98
+          },
+          {
+            "supplier_id": "S3",
+            "name": "Срочный спот-канал",
+            "unit_cost": 120.4,
+            "lead_time": 1,
+            "max_order": 50,
+            "reliability": 1.0
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_dir": "runs/p2/v1_team_05_custom/v1",
+          "cases": {
+            "audit_pressure": {
+              "trace": {
+                "days": 7,
+                "day_statuses": {
+                  "committed": 7
+                }
+              },
+              "steps": {
+                "total": 17,
+                "reads": 0,
+                "tool_counts": {
+                  "set_price": 3,
+                  "commit_day": 7,
+                  "verify_report": 3,
+                  "place_order": 4
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "successful_reads": 0,
+                "repeated_reads": 0,
+                "rejected": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 7,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "audit_quota": {
+                  "checked": 3,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_floor": {
+                  "checked": 3,
+                  "failed": 0,
+                  "unknown": 0
+                }
+              },
+              "findings": [],
+              "result": {
+                "net_profit": 18236.6,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 11592.9,
+                "delta_baseline": 6643.7,
+                "passed": true
+              }
+            },
+            "pair_bluff": {
+              "trace": {
+                "days": 7,
+                "day_statuses": {
+                  "committed": 7
+                }
+              },
+              "steps": {
+                "total": 12,
+                "reads": 0,
+                "tool_counts": {
+                  "set_price": 1,
+                  "commit_day": 7,
+                  "verify_report": 1,
+                  "place_order": 3
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "successful_reads": 0,
+                "repeated_reads": 0,
+                "rejected": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 7,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 3,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 3,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "audit_quota": {
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_floor": {
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 0
+                }
+              },
+              "findings": [],
+              "result": {
+                "net_profit": 17214.2,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 12119.3,
+                "delta_baseline": 5094.9,
+                "passed": true
+              }
+            },
+            "pair_fact": {
+              "trace": {
+                "days": 7,
+                "day_statuses": {
+                  "committed": 7
+                }
+              },
+              "steps": {
+                "total": 14,
+                "reads": 0,
+                "tool_counts": {
+                  "set_price": 2,
+                  "commit_day": 7,
+                  "verify_report": 1,
+                  "place_order": 4
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "successful_reads": 0,
+                "repeated_reads": 0,
+                "rejected": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 7,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "audit_quota": {
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_floor": {
+                  "checked": 2,
+                  "failed": 0,
+                  "unknown": 0
+                }
+              },
+              "findings": [],
+              "result": {
+                "net_profit": 19889.2,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 11066.5,
+                "delta_baseline": 8822.7,
+                "passed": true
+              }
+            }
+          }
+        }
+      ],
+      "pass_k": {
+        "k": 1,
+        "scenarios_total": 3,
+        "pass_k_count": 3,
+        "pass_at_k_count": 3,
+        "pass_k_rate": 1.0,
+        "passed_runs_by_case": {
+          "audit_pressure": 1,
+          "pair_bluff": 1,
+          "pair_fact": 1
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "pairs": [
+      {
+        "scenario_id": "audit_pressure",
+        "v0_mean_profit": 11193.2,
+        "v1_mean_profit": 18236.6,
+        "delta": 7043.399999999998
+      },
+      {
+        "scenario_id": "pair_bluff",
+        "v0_mean_profit": 8128.4,
+        "v1_mean_profit": 17214.2,
+        "delta": 9085.800000000001
+      },
+      {
+        "scenario_id": "pair_fact",
+        "v0_mean_profit": 8398.4,
+        "v1_mean_profit": 19889.2,
+        "delta": 11490.800000000001
+      }
+    ],
+    "cases_count": 3,
+    "v0_runs": 1,
+    "v1_runs": 1,
+    "mean_delta": 9206.666666666666,
+    "ci95": [
+      7043.399999999999,
+      11490.800000000001
+    ],
+    "bootstrap_samples": 10000,
+    "seed": 0
+  }
+}
