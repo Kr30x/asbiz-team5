@@ -6,6 +6,7 @@
 | --- | --- |
 | `framework/` | Среда, инструменты, передача данных между ролями и запуск парного сравнения. |
 | `my_project/` | Заготовка для кода команды. Заполните места `TODO`. |
+| [`consortium/`](consortium/README.md) | Дополнительное сравнение Single, Multi и совета из трёх экспертов. [Результаты по сценариям](consortium/metrics.json). |
 | `tests/` | Автономные проверки каркаса. Добавьте тесты собственной реализации. |
 | `tools/verify_project.py` | Скрипт проверки проекта и результатов сравнения. |
 | `examples/` | Шаблоны [концепции](examples/concept_template.md), [слайдов](examples/slides_outline_template.md) и [критерии защиты](examples/defense_rubric.md). |
